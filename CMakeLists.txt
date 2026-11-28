@@ -69,22 +69,28 @@ file(GLOB_RECURSE SHADER_SLANG_SOURCES "${PROJECT_SOURCE_DIR}/src/shaders/*.slan
 # endforeach()
 #
 #
-foreach(SHADER ${SHADER_SLANG_SOURCES})
-  message(STATUS "Building ${SHADER}")
-  get_filename_component(SHADER_NAME ${SHADER} NAME)
-  set(SPIRV_OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/data/shaders/${SHADER_NAME}.spv")
-  set(ENTRY_POINTS -entry vertMain -entry fragMain)
-  add_custom_command(
-    OUTPUT ${SPIRV_OUTPUT}
-    COMMAND ${SLANGC_EXECUTABLE} ${SHADER} -target spirv -profile spirv_1_4 -emit-spirv_directly -fvk-use-entrypoint-name ${ENTRY_POINTS} -o ${SPIRV_OUTPUT}
-    DEPENDS ${SHADER})
-  list(APPEND SPV_OUTPUTS ${SPIRV_OUTPUT})
-endforeach()
+find_program(SLANGC_EXECUTABLE NAMES slangc REQUIRED)
 
-add_custom_target(
-  Shaders
-  DEPENDS ${SPV_OUTPUTS}
+set(SHADER_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/shaders/shader.slang")
+set(SHADER_OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/data/shaders/shader.slang.spv")
+
+add_custom_command(
+    OUTPUT ${SHADER_OUTPUT}
+    COMMAND "${SLANGC_EXECUTABLE}"
+            "${SHADER_SOURCE}"
+            -target spirv
+            -profile spirv_1_4
+            -emit-spirv-directly
+            -fvk-use-entrypoint-name
+            -entry vertMain
+            -entry fragMain
+            -o ${SHADER_OUTPUT}
+    DEPENDS "${SHADER_SOURCE}"
+    VERBATIM
 )
+
+set(SHADER_TARGET Shaders)
+add_custom_target(${SHADER_TARGET} DEPENDS "${SHADER_OUTPUT}")
 
 # function (add_slang_shader_target TARGET)
   # message(STATUS TARGET)
@@ -97,7 +103,7 @@ add_custom_target(
   # )
   # add_custom_command (
     # OUTPUT ${SHADERS_DIR}/slang.spv
-    # COMMAND ${SLANGC_EXECUTABLE} ${SHADER_SOURCES} -target spirv -profile spirv_1_4 -emit-spirv_directly -fvk-use-entrypoint-name ${ENTRY_POINTS} -o slang.spv
+    # COMMAND ${SLANGC_EXECUTABLE} ${SHADER_SOURCES} -target spirv -profile spirv_1_4 -emit-spirv-directly -fvk-use-entrypoint-name ${ENTRY_POINTS} -o slang.spv
     # WORKING_DIRECTORY ${SHADERS_DIR}
     # DEPENDS ${SHADERS_DIR} ${SHADER_SOURCES} ${SLANGC_EXECUTABLE}
     # VERBATIM
@@ -145,7 +151,8 @@ FetchContent_MakeAvailable(fmt)
 set(SOURCES main.cpp src/vulkan_impl.cpp src/vk_engine.h src/vk_engine.cpp)
 
 add_executable(${NAME} ${SOURCES})
-# add_dependencies(${NAME} ${SHADER_TARGET})
+# add_dependencies()
+add_dependencies(${NAME} ${SHADER_TARGET})
 target_sources(${NAME} PRIVATE ${SPV_OUTPUTS})
 
 target_compile_definitions(${NAME} PRIVATE VK_NO_PROTOTYPES VK_VERSION_1_3=1 VOLK_MAX_API_VERSION_1_3)
