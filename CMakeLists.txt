@@ -148,7 +148,9 @@ FetchContent_MakeAvailable(fmt)
 # target_include_directories(imgui PUBLIC ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends)
 # target_link_libraries(imgui PUBLIC Vulkan::Vulkan SDL3::SDL3-shared)
 
-set(SOURCES main.cpp src/vulkan_impl.cpp src/vk_engine.h src/vk_engine.cpp)
+set(SOURCES main.cpp src/vulkan_impl.cpp src/vk_engine.h src/vk_engine.cpp
+        src/vk_pipelines.h
+        src/vk_pipelines.cpp)
 
 add_executable(${NAME} ${SOURCES})
 # add_dependencies()

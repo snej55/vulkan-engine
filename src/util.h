@@ -9,6 +9,7 @@
 #include <unordered_set>
 #include <vector>
 #include <algorithm>
+#include <fstream>
 
 #include <fmt/base.h>
 #include <fmt/format.h>
@@ -85,7 +86,27 @@ namespace Util
 {
     inline float random() { return static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX); }
 
-    inline bool checkSwapchain(VkResult result, bool* updateSwapchain)
+    static std::vector<char> readFile(const std::string& filename, bool* status = nullptr)
+    {
+        std::ifstream file(filename, std::ios::ate | std::ios::binary);
+
+        if (status)
+            *status = file.is_open();
+        if (!file.is_open())
+        {
+            throw std::runtime_error("Failed to open file!");
+        }
+
+        std::vector<char> buffer(file.tellg());
+
+        file.seekg(0, std::ios::beg);
+        file.read(buffer.data(), static_cast<std::streamsize>(buffer.size()));
+        file.close();
+
+        return buffer;
+    }
+
+    inline bool checkSwapchain(const VkResult result, bool* updateSwapchain)
     {
         if (result < VK_SUCCESS)
         {

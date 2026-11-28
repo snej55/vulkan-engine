@@ -29,7 +29,7 @@ void VkEngine::free()
         // clean up sync structures (as well as command pool ofc)
         for (std::size_t i{0}; i < FRAME_OVERLAP; ++i)
         {
-            vkDestroyCommandPool(m_device, m_frames[i].m_commandPool, nullptr);
+            vkDestroyCommandPool(m_device, m_frames[i].m_commandCMAKE_CURRENT_SOURCE_DIRPool, nullptr);
 
             vkDestroyFence(m_device, m_frames[i].m_renderFence, nullptr);
             vkDestroySemaphore(m_device, m_frames[i].m_swapchainSemaphore, nullptr);
