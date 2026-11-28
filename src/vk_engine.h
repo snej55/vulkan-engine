@@ -10,6 +10,8 @@
 
 #include <vma/vk_mem_alloc.h>
 
+#include "vk_pipelines.h"
+
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_vulkan.h>
 
@@ -72,6 +74,8 @@ private:
     std::vector<SwapchainImage> m_swapchainImages;
     VkFormat m_swapchainImageFormat;
     VkExtent2D m_swapchainExtent;
+    VkPipelineLayout m_pipelineLayout{VK_NULL_HANDLE};
+    VkPipeline m_graphicsPipeline{VK_NULL_HANDLE};
 
     void initWindow();
     void initVulkan();
