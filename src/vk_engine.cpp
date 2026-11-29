@@ -622,6 +622,14 @@ void VkEngine::createGraphicsPipeline()
     vkCreateGraphicsPipelines(m_device, nullptr, 1, &pipelineCreateInfo, nullptr, &m_graphicsPipeline);
 }
 
+void VkEngine::createCommandPool()
+{
+    VkCommandPoolCreateInfo poolInfo{
+        .sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
+        .flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT,
+        .queueFamilyIndex = m_queueFamilyIndices.graphicsFamily.value()};
+}
+
 [[nodiscard]] uint32_t VkEngine::chooseSwapMinImageCount(const VkSurfaceCapabilitiesKHR& capabilities) const
 {
     uint32_t imageCount{std::max(capabilities.minImageCount, 3u)};
