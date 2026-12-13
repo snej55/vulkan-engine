@@ -76,7 +76,10 @@ private:
     VkExtent2D m_swapchainExtent;
     VkPipelineLayout m_pipelineLayout{VK_NULL_HANDLE};
     VkPipeline m_graphicsPipeline{VK_NULL_HANDLE};
+
+    // command buffers
     VkCommandPool m_commandPool{VK_NULL_HANDLE};
+    VkCommandBuffer m_commandBuffer{VK_NULL_HANDLE};
 
     void initWindow();
     void initVulkan();
@@ -90,6 +93,8 @@ private:
     void createImageViews();
     void createGraphicsPipeline();
     void createCommandPool();
+    void createCommandBuffer();
+    void recordCommandBuffer(uint32_t imageIndex);
 
     [[nodiscard]] bool deviceSuitable(VkPhysicalDevice device) const;
     [[nodiscard]] bool checkDeviceExtensionsSupport(VkPhysicalDevice device) const;
