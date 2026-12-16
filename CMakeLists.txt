@@ -14,10 +14,10 @@ set(NAME vulkan-engine)
 project(${NAME})
 
 if (NOT IS_DIRECTORY $ENV{VULKAN_SDK})
-  message(WARNING "Vulkan SDK not found, please set VULKAN_SDK or provide libraries")
-else()
-  message(STATUS "Found Vulkan SDK in $ENV{VULKAN_SDK}")
-endif()
+    message(WARNING "Vulkan SDK not found, please set VULKAN_SDK or provide libraries")
+else ()
+    message(STATUS "Found Vulkan SDK in $ENV{VULKAN_SDK}")
+endif ()
 
 include_directories(SYSTEM $ENV{VULKAN_SDK}/include)
 
@@ -47,25 +47,25 @@ FetchContent_MakeAvailable(GLM)
 
 set(SDL_X11_XTEST OFF)
 FetchContent_Declare(
-    SDL3
-    GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-    GIT_TAG release-3.4.4
-    GIT_SHALLOW ON
+        SDL3
+        GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
+        GIT_TAG release-3.4.4
+        GIT_SHALLOW ON
 )
 FetchContent_MakeAvailable(SDL3)
 
 file(GLOB_RECURSE SHADER_SLANG_SOURCES "${PROJECT_SOURCE_DIR}/src/shaders/*.slang")
 
 # foreach(SHADER ${SHADER_SOURCES})
-  # message(STATUS "Building ${SHADER}")
-  # get_filename_component(SHADER_NAME ${SHADER} NAME)
-  # set(SPIRV_OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/data/shaders/${SHADER_NAME}.spv")
-  # add_custom_command(
- # OUTPUT ${SPIRV_OUTPUT}
- # COMMAND ${GLSL_VALIDATOR} -V ${SHADER} -o ${SPIRV_OUTPUT}
- # DEPENDS ${SHADER}
-    # )
-  # list(APPEND SPV_OUTPUTS ${SPIRV_OUTPUT})
+# message(STATUS "Building ${SHADER}")
+# get_filename_component(SHADER_NAME ${SHADER} NAME)
+# set(SPIRV_OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/data/shaders/${SHADER_NAME}.spv")
+# add_custom_command(
+# OUTPUT ${SPIRV_OUTPUT}
+# COMMAND ${GLSL_VALIDATOR} -V ${SHADER} -o ${SPIRV_OUTPUT}
+# DEPENDS ${SHADER}
+# )
+# list(APPEND SPV_OUTPUTS ${SPIRV_OUTPUT})
 # endforeach()
 #
 #
@@ -75,39 +75,39 @@ set(SHADER_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/shaders/shader.slang")
 set(SHADER_OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/data/shaders/shader.slang.spv")
 
 add_custom_command(
-    OUTPUT ${SHADER_OUTPUT}
-    COMMAND "${SLANGC_EXECUTABLE}"
-            "${SHADER_SOURCE}"
-            -target spirv
-            -profile spirv_1_4
-            -emit-spirv-directly
-            -fvk-use-entrypoint-name
-            -entry vertMain
-            -entry fragMain
-            -o ${SHADER_OUTPUT}
-    DEPENDS "${SHADER_SOURCE}"
-    VERBATIM
+        OUTPUT ${SHADER_OUTPUT}
+        COMMAND "${SLANGC_EXECUTABLE}"
+        "${SHADER_SOURCE}"
+        -target spirv
+        -profile spirv_1_4
+        -emit-spirv-directly
+        -fvk-use-entrypoint-name
+        -entry vertMain
+        -entry fragMain
+        -o ${SHADER_OUTPUT}
+        DEPENDS "${SHADER_SOURCE}"
+        VERBATIM
 )
 
 set(SHADER_TARGET Shaders)
 add_custom_target(${SHADER_TARGET} DEPENDS "${SHADER_OUTPUT}")
 
 # function (add_slang_shader_target TARGET)
-  # message(STATUS TARGET)
-  # cmake_parse_arguments( "SHADER" "" "" "SOURCES", ${ARGN})
-  # set(SHADERS_DIR ${CMAKE_CURRENT_LIST_DIR}/shaders)
-  # set(ENTRY_POINTS -entry vertMain -entry fragMain)
-  # add_custom_command (
-    # OUTPUT ${SHADERS_DIR}
-    # COMMAND ${CMAKE_COMMAND} -E make_directory ${SHADERS_DIR}
-  # )
-  # add_custom_command (
-    # OUTPUT ${SHADERS_DIR}/slang.spv
-    # COMMAND ${SLANGC_EXECUTABLE} ${SHADER_SOURCES} -target spirv -profile spirv_1_4 -emit-spirv-directly -fvk-use-entrypoint-name ${ENTRY_POINTS} -o slang.spv
-    # WORKING_DIRECTORY ${SHADERS_DIR}
-    # DEPENDS ${SHADERS_DIR} ${SHADER_SOURCES} ${SLANGC_EXECUTABLE}
-    # VERBATIM
-  # )
+# message(STATUS TARGET)
+# cmake_parse_arguments( "SHADER" "" "" "SOURCES", ${ARGN})
+# set(SHADERS_DIR ${CMAKE_CURRENT_LIST_DIR}/shaders)
+# set(ENTRY_POINTS -entry vertMain -entry fragMain)
+# add_custom_command (
+# OUTPUT ${SHADERS_DIR}
+# COMMAND ${CMAKE_COMMAND} -E make_directory ${SHADERS_DIR}
+# )
+# add_custom_command (
+# OUTPUT ${SHADERS_DIR}/slang.spv
+# COMMAND ${SLANGC_EXECUTABLE} ${SHADER_SOURCES} -target spirv -profile spirv_1_4 -emit-spirv-directly -fvk-use-entrypoint-name ${ENTRY_POINTS} -o slang.spv
+# WORKING_DIRECTORY ${SHADERS_DIR}
+# DEPENDS ${SHADERS_DIR} ${SHADER_SOURCES} ${SLANGC_EXECUTABLE}
+# VERBATIM
+# )
 # endfunction()
 
 # add_custom_target(Shaders D)
@@ -117,10 +117,10 @@ add_custom_target(${SHADER_TARGET} DEPENDS "${SHADER_OUTPUT}")
 # add_dependencies(${NAME} Shaders)
 
 FetchContent_Declare(
-    fmt
-    GIT_REPOSITORY https://github.com/fmtlib/fmt
-    GIT_TAG 12.1.0
-    GIT_SHALLOW ON
+        fmt
+        GIT_REPOSITORY https://github.com/fmtlib/fmt
+        GIT_TAG 12.1.0
+        GIT_SHALLOW ON
 )
 FetchContent_MakeAvailable(fmt)
 
@@ -150,7 +150,9 @@ FetchContent_MakeAvailable(fmt)
 
 set(SOURCES main.cpp src/vulkan_impl.cpp src/vk_engine.h src/vk_engine.cpp
         src/vk_pipelines.h
-        src/vk_pipelines.cpp)
+        src/vk_pipelines.cpp
+        src/vk_image.cpp
+        src/vk_image.h)
 
 add_executable(${NAME} ${SOURCES})
 # add_dependencies()
@@ -159,14 +161,14 @@ target_sources(${NAME} PRIVATE ${SPV_OUTPUTS})
 
 target_compile_definitions(${NAME} PRIVATE VK_NO_PROTOTYPES VK_VERSION_1_3=1 VOLK_MAX_API_VERSION_1_3)
 if (WIN32)
-  target_compile_definitions(${NAME} PRIVATE _CRT_SECURE_NO_WARNINGS)
-endif()
+    target_compile_definitions(${NAME} PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif ()
 
 target_compile_definitions(${NAME} PRIVATE $<$<PLATFORM_ID:Windows>:VK_USE_PLATFORM_WIN32_KHR> $<$<PLATFORM_ID:Linux>:VK_USE_PLATFORM_WAYLAND_KHR> NOMINMAX)
 
-if(MSVC)
-  target_compile_options(${PROJECT_NAME} PRIVATE /EHsc)
-endif()
+if (MSVC)
+    target_compile_options(${PROJECT_NAME} PRIVATE /EHsc)
+endif ()
 
 # set_target_properties(${NAME} PROPERTIES UNITY_BUILD ON)
 target_compile_features(${NAME} PRIVATE cxx_std_20)

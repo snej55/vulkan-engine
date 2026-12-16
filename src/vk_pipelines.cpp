@@ -7,6 +7,7 @@
 
 bool VkUtil::loadShaderModule(const char* filePath, VkDevice device, VkShaderModule* outShaderModule)
 {
+    fmt::println("Loaded shader module from {}", filePath);
     bool fileStatus{false};
     std::vector<char> code{Util::readFile(filePath, &fileStatus)};
 
@@ -24,5 +25,6 @@ bool VkUtil::loadShaderModule(const char* filePath, VkDevice device, VkShaderMod
         return false;
     }
     *outShaderModule = shaderModule;
+
     return true;
 }

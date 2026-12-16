@@ -3,6 +3,8 @@
 #include "vk_engine.h"
 #include "util.h"
 #include "constants.h"
+#include "vk_image.h"
+#include "vk_pipelines.h"
 
 #include <vector>
 #include <map>
@@ -79,6 +81,10 @@ void VkEngine::initVulkan()
     createImageViews();
 
     createGraphicsPipeline();
+
+#ifdef _DEBUG
+    fmt::println("Created graphics pipeline!");
+#endif
 }
 
 void VkEngine::createInstance()
@@ -531,6 +537,7 @@ void VkEngine::createImageViews()
 
 void VkEngine::createGraphicsPipeline()
 {
+    fmt::println("Creating graphics pipeline...");
     VkShaderModule shaderModule;
     if (!VkUtil::loadShaderModule("data/shaders/shader.slang.spv", m_device, &shaderModule))
     {
@@ -642,7 +649,64 @@ void VkEngine::createCommandBuffer()
     VK_CHECK(vkAllocateCommandBuffers(m_device, &allocInfo, &m_commandBuffer));
 }
 
-void VkEngine::recordCommandBuffer(uint32_t imageIndex) { vkBeginCommandBuffer(m_commandBuffer, nullptr); }
+void VkEngine::recordCommandBuffer(uint32_t imageIndex)
+{
+    VK_CHECK(vkBeginCommandBuffer(m_commandBuffer, nullptr));
+    VkUtil::transitionImageLayout(
+        m_commandBuffer,
+        m_swapchainImages[imageIndex].m_image,
+        VK_IMAGE_LAYOUT_UNDEFINED,
+        VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+        {},
+        VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
+        VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+        VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT);
+
+    VkClearColorValue clearColor{{0.0f, 0.0f, 0.0f, 1.0f}};
+    VkRenderingAttachmentInfo attachmentInfo{
+        .sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO,
+        .imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+        .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,
+        .storeOp = VK_ATTACHMENT_STORE_OP_STORE,
+        .clearValue = clearColor};
+
+    VkRenderingInfo renderingInfo{
+        .sType = VK_STRUCTURE_TYPE_RENDERING_INFO,
+        .renderArea = {.offset = {0, 0}, .extent = m_swapchainExtent},
+        .colorAttachmentCount = 1,
+        .pColorAttachments = &attachmentInfo};
+
+    vkCmdBeginRendering(m_commandBuffer, &renderingInfo);
+
+    vkCmdBindPipeline(m_commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_graphicsPipeline);
+
+    VkViewport viewPort{
+        0.0f,
+        0.0f,
+        static_cast<float>(m_swapchainExtent.width),
+        static_cast<float>(m_swapchainExtent.height),
+        0.0f,
+        1.0f};
+    vkCmdSetViewport(m_commandBuffer, 0, 1, &viewPort);
+    VkRect2D scissor{.offset = {0, 0}, .extent = m_swapchainExtent};
+    vkCmdSetScissor(m_commandBuffer, 0, 1, &scissor);
+
+    vkCmdDraw(m_commandBuffer, 3, 1, 0, 0);
+
+    vkCmdEndRendering(m_commandBuffer);
+
+    VkUtil::transitionImageLayout(
+        m_commandBuffer,
+        m_swapchainImages[imageIndex].m_image,
+        VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+        VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+        VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
+        {},
+        VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+        VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT);
+
+    VK_CHECK(vkEndCommandBuffer(m_commandBuffer));
+}
 
 [[nodiscard]] uint32_t VkEngine::chooseSwapMinImageCount(const VkSurfaceCapabilitiesKHR& capabilities) const
 {
