@@ -52,6 +52,8 @@ public:
     void run();
     void free();
 
+    void draw();
+
 private:
     SDL_Window* m_window{nullptr};
 

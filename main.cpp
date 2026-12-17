@@ -30,7 +30,7 @@ private:
     }
 
     // main rendering loop
-    void mainLoop() {}
+    void mainLoop() { m_engine->run(); }
 
     // free resources
     void free() { m_engine->free(); }

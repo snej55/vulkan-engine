@@ -9,6 +9,8 @@
 #include <vector>
 #include <map>
 #include <set>
+#include <chrono>
+#include <thread>
 
 #include <SDL3/SDL_vulkan.h>
 
@@ -16,6 +18,41 @@ void VkEngine::init()
 {
     initWindow();
     initVulkan();
+}
+
+void VkEngine::run()
+{
+    SDL_Event e;
+    bool quit{false};
+    bool minimized{false};
+
+    while (!quit)
+    {
+        while (SDL_PollEvent(&e) != 0)
+        {
+            if (e.type == SDL_EVENT_QUIT)
+            {
+                quit = true;
+            }
+            else if (e.type == SDL_EVENT_WINDOW_MINIMIZED)
+            {
+                minimized = true;
+            }
+            else if (e.type == SDL_EVENT_WINDOW_RESIZED)
+            {
+                minimized = false;
+            }
+        }
+
+        if (minimized)
+        {
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            continue;
+        }
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(16));
+        // draw();
+    }
 }
 
 void VkEngine::free()
@@ -59,6 +96,8 @@ void VkEngine::free()
 
     fmt::println("Cleaned up!");
 }
+
+void VkEngine::draw() {}
 
 void VkEngine::initWindow()
 {
