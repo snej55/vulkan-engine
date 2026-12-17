@@ -48,6 +48,7 @@ void VkEngine::free()
         */
 
     vkDestroyPipeline(m_device, m_graphicsPipeline, nullptr);
+    vkDestroyPipelineLayout(m_device, m_pipelineLayout, nullptr);
     freeSwapchain();
 
     vkDestroyDevice(m_device, nullptr);
@@ -629,6 +630,7 @@ void VkEngine::createGraphicsPipeline()
         .renderPass = nullptr};
 
     VK_CHECK(vkCreateGraphicsPipelines(m_device, nullptr, 1, &pipelineCreateInfo, nullptr, &m_graphicsPipeline));
+    vkDestroyShaderModule(m_device, shaderModule, nullptr);
 }
 
 void VkEngine::createCommandPool()
