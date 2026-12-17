@@ -70,6 +70,7 @@ void VkEngine::initWindow()
 
 void VkEngine::initVulkan()
 {
+    fmt::println("Initializing");
     volkInitialize();
 
     createInstance();
@@ -375,6 +376,7 @@ void VkEngine::createLogicalDevice()
             .queueFamilyIndex = queueFamily,
             .queueCount = 1,
             .pQueuePriorities = &queuePriority};
+        queueCreateInfos.push_back(queueCI);
     }
 
     VkPhysicalDeviceExtendedDynamicStateFeaturesEXT dynamicStateFeatures{
