@@ -51,7 +51,7 @@ void VkEngine::run()
         }
 
         std::this_thread::sleep_for(std::chrono::milliseconds(16));
-        // draw();
+        draw();
     }
 }
 
@@ -84,6 +84,11 @@ void VkEngine::free()
         vkDestroySurfaceKHR(m_instance, m_surface, nullptr);
         */
 
+    vkDestroyCommandPool(m_device, m_commandPool, nullptr);
+    vkDestroyFence(m_device, m_drawFence, nullptr);
+    vkDestroySemaphore(m_device, m_presentCompleteSemaphore, nullptr);
+    vkDestroySemaphore(m_device, m_renderFinishedSemaphore, nullptr);
+
     vkDestroyPipeline(m_device, m_graphicsPipeline, nullptr);
     vkDestroyPipelineLayout(m_device, m_pipelineLayout, nullptr);
     freeSwapchain();
@@ -97,7 +102,14 @@ void VkEngine::free()
     fmt::println("Cleaned up!");
 }
 
-void VkEngine::draw() {}
+void VkEngine::draw()
+{
+    // wait for previous frame to finish
+    // acquire image from the swap chain
+    // record a command buffer which draws the scene onto that image
+    // submit the recorded command buffer
+    // present the swap chain image
+}
 
 void VkEngine::initWindow()
 {
@@ -123,9 +135,10 @@ void VkEngine::initVulkan()
 
     createGraphicsPipeline();
 
-#ifdef _DEBUG
-    fmt::println("Created graphics pipeline!");
-#endif
+    createCommandPool();
+    createCommandBuffer();
+
+    createSyncObjects();
 }
 
 void VkEngine::createInstance()
@@ -679,6 +692,10 @@ void VkEngine::createCommandPool()
         .flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT,
         .queueFamilyIndex = m_queueFamilyIndices.graphicsFamily.value()};
     VK_CHECK(vkCreateCommandPool(m_device, &poolInfo, nullptr, &m_commandPool));
+
+#ifdef _DEBUG
+    fmt::println("Created command pool!");
+#endif
 }
 
 void VkEngine::createCommandBuffer()
@@ -690,6 +707,24 @@ void VkEngine::createCommandBuffer()
         .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY,
         .commandBufferCount = 1};
     VK_CHECK(vkAllocateCommandBuffers(m_device, &allocInfo, &m_commandBuffer));
+
+#ifdef _DEBUG
+    fmt::println("Created command buffer!");
+#endif
+}
+
+void VkEngine::createSyncObjects()
+{
+    VkSemaphoreCreateInfo semaphoreCI{.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
+    VK_CHECK(vkCreateSemaphore(m_device, &semaphoreCI, nullptr, &m_presentCompleteSemaphore));
+    VK_CHECK(vkCreateSemaphore(m_device, &semaphoreCI, nullptr, &m_renderFinishedSemaphore));
+
+    VkFenceCreateInfo fenceCI{.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO, .flags = VK_FENCE_CREATE_SIGNALED_BIT};
+    VK_CHECK(vkCreateFence(m_device, &fenceCI, nullptr, &m_drawFence));
+
+#ifdef _DEBUG
+    fmt::println("Created sync structures!");
+#endif
 }
 
 void VkEngine::recordCommandBuffer(uint32_t imageIndex)

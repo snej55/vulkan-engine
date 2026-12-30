@@ -81,6 +81,10 @@ private:
     VkCommandPool m_commandPool{VK_NULL_HANDLE};
     VkCommandBuffer m_commandBuffer{VK_NULL_HANDLE};
 
+    VkSemaphore m_presentCompleteSemaphore{VK_NULL_HANDLE};
+    VkSemaphore m_renderFinishedSemaphore{VK_NULL_HANDLE};
+    VkFence m_drawFence{VK_NULL_HANDLE};
+
     void initWindow();
     void initVulkan();
 
@@ -95,6 +99,8 @@ private:
     void createCommandPool();
     void createCommandBuffer();
     void recordCommandBuffer(uint32_t imageIndex);
+
+    void createSyncObjects();
 
     [[nodiscard]] bool deviceSuitable(VkPhysicalDevice device) const;
     [[nodiscard]] bool checkDeviceExtensionsSupport(VkPhysicalDevice device) const;
