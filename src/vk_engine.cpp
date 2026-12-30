@@ -104,11 +104,23 @@ void VkEngine::free()
 
 void VkEngine::draw()
 {
-    // wait for previous frame to finish
-    // acquire image from the swap chain
-    // record a command buffer which draws the scene onto that image
     // submit the recorded command buffer
     // present the swap chain image
+    // wait for previous frame to finish
+    VK_CHECK(vkWaitForFences(m_device, 1, &m_drawFence, VK_TRUE, UINT64_MAX));
+    VK_CHECK(vkResetFences(m_device, 1, &m_drawFence));
+
+    // acquire image from the swap chain
+    uint32_t swapchainImageIndex;
+    VK_CHECK(vkAcquireNextImageKHR(
+        m_device, m_swapchain, UINT64_MAX, m_presentCompleteSemaphore, nullptr, &swapchainImageIndex));
+
+    // record a command buffer
+    recordCommandBuffer(swapchainImageIndex);
+    VK_CHECK(vkQueueWaitIdle(m_graphicsQueue));
+
+    // submit the command buffer
+    VkPipelineStageFlags waitDestinationMask(VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT);
 }
 
 void VkEngine::initWindow()
@@ -143,7 +155,6 @@ void VkEngine::initVulkan()
 
 void VkEngine::createInstance()
 {
-
     // get validation layers and extensions
     std::vector<std::string> validationLayers{};
 #ifdef _DEBUG
@@ -725,6 +736,43 @@ void VkEngine::createSyncObjects()
 #ifdef _DEBUG
     fmt::println("Created sync structures!");
 #endif
+}
+
+void VkEngine::semaphoreSubmitInfo(VkSemaphoreSubmitInfo* info, VkPipelineStageFlags2 stageMask, VkSemaphore semaphore)
+{
+    info->sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
+    info->pNext = nullptr;
+    info->semaphore = semaphore;
+    info->stageMask = stageMask;
+    info->deviceIndex = 0;
+    info->value = 1;
+}
+
+void VkEngine::commandBufferSubmitInfo(VkCommandBufferSubmitInfo* info, VkCommandBuffer cmd)
+{
+    info->sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO;
+    info->pNext = nullptr;
+    info->commandBuffer = cmd;
+    info->deviceMask = 0;
+}
+
+void VkEngine::submitInfo(
+    VkSubmitInfo2* info,
+    VkCommandBufferSubmitInfo* cmd,
+    VkSemaphoreSubmitInfo* signalSemaphoreInfo,
+    VkSemaphoreSubmitInfo* waitSemaphoreInfo)
+{
+    info->sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2;
+    info->pNext = nullptr;
+
+    info->waitSemaphoreInfoCount = waitSemaphoreInfo == nullptr ? 0 : 1;
+    info->pWaitSemaphoreInfos = waitSemaphoreInfo;
+
+    info->signalSemaphoreInfoCount = signalSemaphoreInfo == nullptr ? 0 : 1;
+    info->pSignalSemaphoreInfos = signalSemaphoreInfo;
+
+    info->commandBufferInfoCount = 1;
+    info->pCommandBufferInfos = cmd;
 }
 
 void VkEngine::recordCommandBuffer(uint32_t imageIndex)

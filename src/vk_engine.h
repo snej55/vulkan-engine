@@ -102,6 +102,17 @@ private:
 
     void createSyncObjects();
 
+    // util
+    void submitInfo(
+        VkSubmitInfo2* info,
+        VkCommandBufferSubmitInfo* cmd,
+        VkSemaphoreSubmitInfo* signalSemaphoreInfo,
+        VkSemaphoreSubmitInfo* waitSemaphoreInfo);
+
+    void semaphoreSubmitInfo(VkSemaphoreSubmitInfo* info, VkPipelineStageFlags2 stageMask, VkSemaphore semaphore);
+
+    void commandBufferSubmitInfo(VkCommandBufferSubmitInfo* info, VkCommandBuffer cmd);
+
     [[nodiscard]] bool deviceSuitable(VkPhysicalDevice device) const;
     [[nodiscard]] bool checkDeviceExtensionsSupport(VkPhysicalDevice device) const;
     [[nodiscard]] QueueFamilyIndices findQueueFamilies(VkPhysicalDevice device) const;
