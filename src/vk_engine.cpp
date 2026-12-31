@@ -137,7 +137,7 @@ void VkEngine::draw()
     // submit the command buffer
     VkPipelineStageFlags waitDestinationMask(VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT);
     /*    VkSubmitInfo2 submitInfo2{
-            .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2_KHR,
+        .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2_KHR,
             .pNext = nullptr,
             .flags = 0,
             .waitSemaphoreInfoCount = 1,
@@ -811,9 +811,21 @@ void VkEngine::submitInfo(
     info->pCommandBufferInfos = cmd;
 }
 
+void VkEngine::commandBufferBeginInfo(VkCommandBufferBeginInfo* cmdBufferCI, VkCommandBufferUsageFlags flags)
+{
+    cmdBufferCI->sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+    cmdBufferCI->pNext = nullptr;
+
+    cmdBufferCI->pInheritanceInfo = nullptr;
+    cmdBufferCI->flags = flags;
+}
+
 void VkEngine::recordCommandBuffer(uint32_t imageIndex)
 {
-    VK_CHECK(vkBeginCommandBuffer(m_commandBuffer, nullptr));
+    VK_CHECK(vkResetCommandBuffer(m_commandBuffer, 0));
+    VkCommandBufferBeginInfo cmdBeginInfo{};
+    commandBufferBeginInfo(&cmdBeginInfo, VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT);
+    VK_CHECK(vkBeginCommandBuffer(m_commandBuffer, &cmdBeginInfo));
     VkUtil::transitionImageLayout(
         m_commandBuffer,
         m_swapchainImages[imageIndex].m_image,

@@ -125,6 +125,8 @@ private:
 
     void commandBufferSubmitInfo(VkCommandBufferSubmitInfo* info, VkCommandBuffer cmd);
 
+    void commandBufferBeginInfo(VkCommandBufferBeginInfo* cmdBufferCI, VkCommandBufferUsageFlags flags);
+
     [[nodiscard]] bool deviceSuitable(VkPhysicalDevice device) const;
     [[nodiscard]] bool checkDeviceExtensionsSupport(VkPhysicalDevice device) const;
     [[nodiscard]] QueueFamilyIndices findQueueFamilies(VkPhysicalDevice device) const;
