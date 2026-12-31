@@ -22,6 +22,7 @@ void VkEngine::init()
 
 void VkEngine::run()
 {
+    fmt::println("Running!");
     SDL_Event e;
     bool quit{false};
     bool minimized{false};
@@ -53,6 +54,8 @@ void VkEngine::run()
         std::this_thread::sleep_for(std::chrono::milliseconds(16));
         draw();
     }
+
+    vkDeviceWaitIdle(m_device);
 }
 
 void VkEngine::free()
@@ -119,8 +122,41 @@ void VkEngine::draw()
     recordCommandBuffer(swapchainImageIndex);
     VK_CHECK(vkQueueWaitIdle(m_graphicsQueue));
 
+    VkCommandBufferSubmitInfo cmdInfo{};
+    commandBufferSubmitInfo(&cmdInfo, m_commandBuffer);
+
+    VkSemaphoreSubmitInfo waitInfo{};
+    semaphoreSubmitInfo(&waitInfo, VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, m_presentCompleteSemaphore);
+
+    VkSemaphoreSubmitInfo signalInfo{};
+    semaphoreSubmitInfo(&signalInfo, VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT, m_renderFinishedSemaphore);
+
+    VkSubmitInfo2 submitInfo2{};
+    submitInfo(&submitInfo2, &cmdInfo, &signalInfo, &waitInfo);
+
     // submit the command buffer
     VkPipelineStageFlags waitDestinationMask(VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT);
+    /*    VkSubmitInfo2 submitInfo2{
+            .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2_KHR,
+            .pNext = nullptr,
+            .flags = 0,
+            .waitSemaphoreInfoCount = 1,
+            .pWaitSemaphoreInfos = &waitInfo,
+            .commandBufferInfoCount = 1,
+            .pCommandBufferInfos = &cmdInfo,
+            .signalSemaphoreInfoCount = 1,
+            .pSignalSemaphoreInfos = &signalInfo};*/
+
+    VK_CHECK(vkQueueSubmit2(m_graphicsQueue, 1, &submitInfo2, m_drawFence));
+
+    VkPresentInfoKHR presentInfo{.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR, .pNext = nullptr};
+    presentInfo.pSwapchains = &m_swapchain;
+    presentInfo.swapchainCount = 1;
+    presentInfo.pWaitSemaphores = &m_renderFinishedSemaphore;
+    presentInfo.waitSemaphoreCount = 1;
+    presentInfo.pImageIndices = &swapchainImageIndex;
+
+    VK_CHECK(vkQueuePresentKHR(m_graphicsQueue, &presentInfo));
 }
 
 void VkEngine::initWindow()

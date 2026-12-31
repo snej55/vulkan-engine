@@ -42,6 +42,16 @@ struct SwapchainImage
     VkSemaphore m_semaphore;
 };
 
+struct FrameData
+{
+    VkCommandPool m_commandPool;
+    VkCommandBuffer m_commandBuffer;
+    VkSemaphore m_semaphore;
+    VkFence m_fence;
+};
+
+#define MAX_FRAMES_IN_FLIGHT 2
+
 class VkEngine
 {
 public:
@@ -84,6 +94,8 @@ private:
     VkSemaphore m_presentCompleteSemaphore{VK_NULL_HANDLE};
     VkSemaphore m_renderFinishedSemaphore{VK_NULL_HANDLE};
     VkFence m_drawFence{VK_NULL_HANDLE};
+
+    std::vector<FrameData> m_frames{};
 
     void initWindow();
     void initVulkan();
