@@ -1,5 +1,5 @@
-# TODO
-
+<!-- # TODO -->
+<!-- 
  - [X] SDL3 window setup with vulkan surface extension
  - [X] Vulkan 1.3 instance + physical & logical device selection
  - [X] Setup VMA for GPU memory allocations
@@ -32,4 +32,4 @@
  - [ ] Test in scripting language.
 
  - [ ] Scene graph loading and exporting
- - [ ] Scene graph editing with ImGUI
+ - [ ] Scene graph editing with ImGUI -->
